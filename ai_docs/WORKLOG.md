@@ -1,0 +1,198 @@
+# Jarcode Agent Worklog
+
+This file is the agent's working log for implementation progress and repo-specific reminders.
+
+## Operating Rules
+
+- Use `TASKS.md` as the primary checklist and keep it updated as tasks are completed.
+- Read `AGENTS.md` first and `ai_docs/SPEC.md` second before making code changes.
+- Do not edit `ai_docs/SPEC.md` unless the user explicitly asks.
+- Do not change any `*/types.ts` or `*/interface.ts` file unless the user explicitly asks.
+- Keep notes here concise and task-focused.
+
+## Progress Log
+
+### 2026-03-01
+
+- Completed Phase 1, Task 2.
+- Added contract files:
+  - `src/agent/types.ts`
+  - `src/providers/interface.ts`
+  - `src/tools/interface.ts`
+  - `src/config/types.ts`
+  - `src/mcp/types.ts`
+  - `src/context/types.ts`
+- Ran `bun run typecheck` successfully.
+- Updated `TASKS.md` to mark Phase 1 Task 2 as complete.
+- Completed Phase 1, Task 3.
+- Added config module files:
+  - `src/config/defaults.ts`
+  - `src/config/schema.ts`
+  - `src/config/loader.ts`
+  - `src/config/index.ts`
+- Config resolution order implemented as:
+  - defaults
+  - user config
+  - project config
+  - environment API keys
+  - explicit overrides
+- Updated `TASKS.md` to mark Phase 1 Task 3 as complete.
+- Completed Phase 1, Task 4.
+- Added `src/providers/anthropic.ts`.
+- Implemented:
+  - Anthropic message conversion from Jarcode message types
+  - streaming text and tool-call delta mapping
+  - provider token counting via Anthropic API
+- Updated `TASKS.md` to mark Phase 1 Task 4 as complete.
+- Completed Phase 2 core loop tasks.
+- Added CLI files:
+  - `src/cli/repl.ts`
+  - `src/cli/commands/help.ts`
+  - `src/cli/commands/clear.ts`
+- Added agent files:
+  - `src/agent/context.ts`
+  - `src/agent/loop.ts`
+  - `src/agent/index.ts`
+- Added provider registry:
+  - `src/providers/registry.ts`
+- Added tool runtime files:
+  - `src/tools/approval.ts`
+  - `src/tools/path.ts`
+  - `src/tools/read-file.ts`
+  - `src/tools/write-file.ts`
+  - `src/tools/edit-file.ts`
+  - `src/tools/run-command.ts`
+  - `src/tools/registry.ts`
+  - `src/tools/result.ts`
+  - `src/tools/runtime.ts`
+- Added UI helpers:
+  - `src/ui/diff.ts`
+  - `src/ui/prompt.ts`
+  - `src/ui/renderer.ts`
+  - `src/ui/index.ts`
+- Added tests:
+  - `tests/agent/loop.test.ts`
+  - `tests/tools/read-file.test.ts`
+  - `tests/tools/write-file.test.ts`
+  - `tests/tools/edit-file.test.ts`
+  - `tests/tools/run-command.test.ts`
+  - `tests/tools/helpers.ts`
+- Implemented:
+  - interactive REPL with `/help` and `/clear`
+  - one-shot prompt execution
+  - provider selection via registry
+  - agent tool-call loop
+  - built-in `read_file`, `write_file`, `edit_file`, and `run_command`
+  - diff and approval prompts for destructive actions
+- Ran `bun run typecheck` successfully.
+- Ran `bun test` successfully.
+- Updated `TASKS.md` to mark the Phase 2 core loop tasks as complete.
+- Added temporary demo mode for live terminal review without an Anthropic API key.
+- Demo entrypoints:
+  - `bun run dev --demo`
+  - `bun run dev --demo "demo read README.md"`
+- Added:
+  - `src/providers/mock.ts`
+  - `tests/providers/mock.test.ts`
+- Verified demo mode with `bun run typecheck`, `bun test`, and direct CLI launch.
+- Completed Phase 3 provider work: OpenAI adapter.
+- Added:
+  - `src/providers/openai.ts`
+  - `tests/providers/openai.test.ts`
+- Updated:
+  - `src/providers/registry.ts`
+- Implemented:
+  - OpenAI chat-completions streaming text deltas
+  - OpenAI tool-call delta mapping into Jarcode deltas
+  - provider selection for `provider: "openai"`
+- heuristic `countTokens()` fallback because the installed OpenAI SDK does not expose a direct token-count endpoint
+- Ran `bun run typecheck` successfully.
+- Ran `bun test` successfully.
+- Updated `TASKS.md` to mark the OpenAI provider task as complete.
+- Completed Phase 3 provider work: Gemini adapter and `/model` switching.
+- Added:
+  - `src/providers/gemini.ts`
+  - `src/cli/commands/model.ts`
+  - `tests/providers/gemini.test.ts`
+  - `tests/cli/model.test.ts`
+- Updated:
+  - `src/providers/registry.ts`
+  - `src/cli/repl.ts`
+  - `src/cli/commands/help.ts`
+  - `src/cli/index.ts`
+- Implemented:
+  - Gemini streaming text support
+  - Gemini function-call to tool-call delta mapping
+  - Gemini token counting via the installed SDK
+  - REPL `/model <id>` command for mid-session model switching
+  - help text updated to include `/model`
+- Ran `bun run typecheck` successfully.
+- Ran `bun test` successfully.
+- Updated `TASKS.md` to mark the Gemini and `/model` tasks as complete.
+- Completed Phase 4 tool additions and approval polish.
+- Added:
+  - `src/tools/list-dir.ts`
+  - `src/tools/search-code.ts`
+  - `src/tools/web-fetch.ts`
+  - `tests/tools/list-dir.test.ts`
+  - `tests/tools/search-code.test.ts`
+  - `tests/tools/web-fetch.test.ts`
+- Updated:
+  - `src/tools/runtime.ts`
+  - `src/tools/registry.ts`
+  - `tests/tools/helpers.ts`
+- Implemented:
+  - `list_dir` with recursive and depth-limited traversal
+  - `search_code` with ripgrep-backed project search
+  - `web_fetch` with simple HTML-to-text extraction
+  - built-in registry wiring for all three tools
+  - approval/diff flow retained and verified for destructive tools
+- Ran `bun run typecheck` successfully.
+- Ran `bun test` successfully.
+- Updated `TASKS.md` to mark Phase 4 complete.
+
+### 2026-03-02
+
+- Completed Phase 5 MCP integration.
+- Added MCP module files:
+  - `src/mcp/client.ts`
+  - `src/mcp/transports.ts`
+  - `src/mcp/tool-adapter.ts`
+  - `src/mcp/manager.ts`
+  - `src/mcp/index.ts`
+- Added CLI orchestration split:
+  - `src/cli/main.ts`
+- Updated:
+  - `src/cli/index.ts`
+  - `src/cli/main.ts`
+  - `src/tools/registry.ts`
+  - `src/config/types.ts`
+  - `src/config/schema.ts`
+  - `src/config/defaults.ts`
+  - `src/config/loader.ts`
+- Implemented:
+  - MCP client session wrapper over `@modelcontextprotocol/sdk`
+  - stdio transport support
+  - modern HTTP MCP transport via `transport: "https"` and `url`
+  - legacy SSE transport via `transport: "sse"` and `url`
+  - env placeholder resolution for stdio server configs
+  - MCP tool discovery and adaptation into Jarcode `Tool` objects
+  - namespaced MCP tool naming as `<server>__<tool>`
+  - merged built-in + MCP tool registry
+  - non-fatal MCP startup failures with CLI warnings
+  - clean MCP shutdown for one-shot and REPL startup paths
+  - explicit `.jarcode.json` project-config discovery
+  - correct `--no-mcp` CLI handling
+- Added tests:
+  - `tests/config/mcp-config.test.ts`
+  - `tests/mcp/transports.test.ts`
+  - `tests/mcp/tool-adapter.test.ts`
+  - `tests/mcp/manager.test.ts`
+  - `tests/cli/mcp-startup.test.ts`
+- Ran `bun run typecheck` successfully.
+- Ran `bun test` successfully.
+- Updated `TASKS.md` to mark Phase 5 complete.
+
+## Next Focus
+
+- Phase 6: implement context management (token counting, sliding window, summarization).
